@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipsplainer — Should I tip here?</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff8ef;color:#1d1b19;line-height:1.45;-webkit-text-size-adjust:100%}
+.wrap{max-width:440px;margin:0 auto;padding:14px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.3px}
+.logo span{color:#e0602a}
+.lang{display:flex;border:1.5px solid #1d1b19;border-radius:999px;overflow:hidden;flex-shrink:0}
+.lang button{border:0;background:transparent;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;color:#1d1b19}
+.lang button.on{background:#1d1b19;color:#fff}
+.hero{margin:12px 0 14px;font-size:15px;background:#ffe3cc;border-radius:14px;padding:10px 12px;font-weight:600}
+h2{font-size:14px;margin:14px 0 8px;color:#6b5f55;text-transform:uppercase;letter-spacing:.5px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip{border:1.5px solid #e6d6c6;background:#fff;border-radius:12px;padding:9px 4px;font-size:13px;font-weight:600;cursor:pointer;text-align:center;color:#1d1b19;min-height:58px}
+.chip .em{display:block;font-size:20px}
+.chip.on{border-color:#e0602a;background:#fff1e6;box-shadow:0 0 0 2px #e0602a inset}
+.row{display:flex;gap:8px}
+.amount{display:flex;align-items:center;background:#fff;border:1.5px solid #e6d6c6;border-radius:12px;padding:0 12px;height:52px}
+.amount span{font-size:20px;font-weight:700;color:#6b5f55}
+.amount input{border:0;outline:0;font-size:22px;font-weight:700;width:100%;padding-left:6px;background:transparent;color:#1d1b19}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{border:1.5px solid #e6d6c6;background:#fff;border-radius:12px;height:48px;font-size:14px;font-weight:700;cursor:pointer;color:#1d1b19}
+.seg button.on{background:#1d1b19;color:#fff;border-color:#1d1b19}
+.go{width:100%;margin-top:16px;height:56px;border:0;border-radius:16px;background:#e0602a;color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+.err{color:#c62828;font-size:13px;margin-top:6px;min-height:1em}
+.card{margin-top:18px;background:#1d1b19;color:#fff;border-radius:22px;padding:20px 18px;position:relative;overflow:hidden}
+.card .tag{font-size:12px;opacity:.7;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.verdict{font-size:30px;font-weight:900;margin:6px 0 2px;line-height:1.1}
+.v-yes{color:#7ee3a1}.v-opt{color:#ffd166}.v-no{color:#ff9e7a}
+.big{font-size:44px;font-weight:900;letter-spacing:-1px;margin:8px 0 0}
+.sub{font-size:14px;opacity:.85}
+.why{margin-top:12px;font-size:14px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
+.meter{margin-top:12px;font-size:13px}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.15);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#7ee3a1,#ffd166,#ff9e7a);border-radius:99px}
+.say{margin-top:12px;font-size:14px;font-style:italic;opacity:.9}
+.foot{margin-top:12px;font-size:11px;opacity:.6;display:flex;justify-content:space-between}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.actions button,.actions a{height:48px;border-radius:12px;border:1.5px solid #1d1b19;background:#fff;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#1d1b19}
+.actions .full{grid-column:1/3}
+.actions .x{background:#1d1b19;color:#fff}
+.toast{font-size:13px;color:#2e7d32;text-align:center;min-height:1.2em;margin-top:6px}
+.pro{margin-top:18px;border:2px dashed #e0602a;border-radius:16px;padding:14px;background:#fff}
+.pro b{display:block;font-size:16px;margin-bottom:4px}
+.pro p{font-size:13px;color:#4a423b}
+.pro a{display:inline-block;margin-top:10px;background:#e0602a;color:#fff;text-decoration:none;font-weight:800;padding:10px 14px;border-radius:12px;font-size:14px}
+.note{margin-top:14px;font-size:11px;color:#8a7d72}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Tip<span>splainer</span></div>
+    <div class="lang"><button id="lang-en" onclick="setLang('en')">English</button><button id="lang-ja" onclick="setLang('ja')">日本語</button></div>
+  </header>
+  <div class="hero" data-i18n="hero"></div>
+
+  <h2 data-i18n="q1"></h2>
+  <div class="chips" id="chips"></div>
+
+  <h2 id="q2"></h2>
+  <div class="amount"><span id="cur">$</span><input id="amt" type="number" inputmode="decimal" min="0" step="0.01"></div>
+
+  <h2 data-i18n="q3"></h2>
+  <div class="seg" id="seg">
+    <button data-q="meh" data-i18n="qMeh"></button>
+    <button data-q="ok" data-i18n="qOk"></button>
+    <button data-q="great" data-i18n="qGreat"></button>
+  </div>
+
+  <button class="go" id="go" data-i18n="go"></button>
+  <div class="err" id="err"></div>
+
+  <div id="out" class="hidden">
+    <div class="card" id="card">
+      <div class="tag" id="rTag"></div>
+      <div class="verdict" id="rVerdict"></div>
+      <div class="big" id="rAmt"></div>
+      <div class="sub" id="rSub"></div>
+      <div class="why" id="rWhy"></div>
+      <div class="meter"><span data-i18n="pressure"></span> <b id="rPress"></b><div class="bar"><i id="rBar"></i></div></div>
+      <div class="say" id="rSay"></div>
+      <div class="foot"><span>tipsplainer</span><span data-i18n="guide"></span></div>
+    </div>
+    <div class="actions">
+      <button id="copy" data-i18n="copy"></button>
+      <button id="prompt" data-i18n="prompt"></button>
+      <a id="share" class="x full" target="_blank" rel="noopener" data-i18n="share"></a>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <div class="pro">
+      <b data-i18n="proTitle"></b>
+      <p data-i18n="proBody"></p>
+      <a href="https://mittsunor.gumroad.com/l/tipsplainer-pro" target="_blank" rel="noopener" data-i18n="proBtn"></a>
+    </div>
+  </div>
+  <p class="note" data-i18n="note"></p>
+</div>
+
+<script type="application/json" id="i18n">
+{"en":{
+"hero":"Tip screen staring at you? Know in 5 seconds whether to tip — and how much — without the guilt.",
+"q1":"1. Where are you?","q2":"2. Bill total","q3":"3. How was the service?",
+"amtPh":"e.g. 42.50","qMeh":"Meh","qOk":"Fine","qGreat":"Great",
+"go":"Should I tip?","errAmt":"Enter the bill total (a number above 0).",
+"s_sitdown":"Sit-down","s_delivery":"Delivery","s_bar":"Bar","s_coffee":"Coffee counter","s_drive":"Drive-thru","s_takeout":"Takeout",
+"s_hair":"Hair, nails & spa","s_ride":"Rideshare","s_kiosk":"Self-checkout",
+"s_hotel":"Hotel housekeeping","s_bellhop":"Bellhop","s_valet":"Valet",
+"q2_hotel":"2. Number of nights","q2_bellhop":"2. Number of bags","q2_valet":"2. Times your car is brought back",
+"n_hotel":"{n} night(s)","n_bellhop":"{n} bag(s)","n_valet":"{n} time(s)",
+"per_hotel":"per night","per_bellhop":"per bag","per_valet":"each time",
+"nPh":"e.g. 3","errN":"Enter a whole number above 0.",
+"tag":"The verdict","vYes":"Yes, tip.","vOpt":"Optional.","vNo":"No tip needed.",
+"subRange":"Normal range: {lo}–{hi}","subTotal":"Total with tip: {t}",
+"subRangeN":"Usual {u}: {lo}–{hi}","subTotalN":"Total tip for {n}: {t}",
+"w_sitdown":"Your server's wage often depends on tips. This is the one place tipping is still expected.",
+"w_delivery":"Someone drove it to you. Tip on the total, with about $5 as a floor.",
+"w_bar":"Bartenders expect about $1–2 per drink or 15–20% of the tab.",
+"w_coffee":"They handed you a drink. A tip is a nice extra, not an obligation. $0–1 is fine.",
+"w_drive":"You stayed in your car and no one served a table. Skipping is normal.",
+"w_takeout":"No table service. Many people tip 0–10% for big or complicated orders only.",
+"w_hair":"Personal, hands-on service — 15–20% of the pre-discount price is the usual guide. At spas, check whether a service charge is already added.",
+"w_hotel":"Leave cash every day (the cleaner can change). $2–5 per night is the usual guide, more for suites or a messy room.",
+"w_bellhop":"Someone carried your bags. $1–2 per bag, and at least a couple of dollars.",
+"w_valet":"Tip when your car is brought back to you. $2–5 each time is the usual guide.",
+"w_ride":"Same as a taxi: 15–20% is the usual guide, more for help with bags.",
+"w_kiosk":"You did the work yourself. Pressing \"No tip\" is completely fine.",
+"pressure":"Guilt you can drop:","pLow":"keep it","pMid":"half of it","pHigh":"all of it",
+"sayYes":"You're doing the normal thing. Tap and move on.",
+"sayOpt":"Tap \"Custom\" or \"No tip\" without overthinking. Nobody is judging.",
+"sayNo":"Tap \"No tip\". Smile. Done.",
+"guide":"US guide · reference only",
+"copy":"Copy result","prompt":"Copy prompt for AI","share":"Share on X",
+"copied":"Copied!","copyFail":"Couldn't copy — long-press to select instead.",
+"shareText":"Tipsplainer says: {v} {a} at a {s}. Finally, an answer to the tip screen 😅",
+"aiPrompt":"I'm at a {s} in the US. The bill is {b} and the service was {q}. The tip screen suggests 18/20/25%. Give me a short, guilt-free answer: should I tip, how much, and one sentence on why. Then tell me the local norm if I'm traveling outside the US.",
+"aiPromptN":"I'm in the US and need to tip for: {s} ({b}). The service was {q}. Give me a short, guilt-free answer: should I tip, how much, and one sentence on why. Then tell me the local norm if I'm traveling outside the US.",
+"proTitle":"Tipsplainer Pro — $3",
+"proBody":"30+ situations (movers, tour guides, concierge, room service, food trucks, tattoo…), a 40-country travel tipping guide, bill splitting, and a 'my tip rules' card you set once and stop thinking about.",
+"proBtn":"Get Pro",
+"note":"Based on common US etiquette guides. A reference, not a rule — tip what feels right to you. Your inputs stay on this device."
+},"ja":{
+"hero":"チップ画面を出されて固まる悩みを、5秒で「払う？いくら？」に答えて解決。罪悪感なしで。",
+"q1":"1. どこにいますか？","q2":"2. 会計の合計","q3":"3. サービスはどうでした？",
+"amtPh":"例：42.50","qMeh":"いまいち","qOk":"ふつう","qGreat":"とても良い",
+"go":"チップ払うべき？","errAmt":"会計の合計を入力してください（0より大きい数字）。",
+"s_sitdown":"着席レストラン","s_delivery":"デリバリー","s_bar":"バー","s_coffee":"カフェのカウンター","s_drive":"ドライブスルー","s_takeout":"持ち帰り",
+"s_hair":"美容室・ネイル・スパ","s_ride":"配車アプリ","s_kiosk":"セルフレジ",
+"s_hotel":"ホテルの清掃","s_bellhop":"ベルボーイ","s_valet":"バレーパーキング",
+"q2_hotel":"2. 泊数","q2_bellhop":"2. 荷物の数","q2_valet":"2. 車を戻してもらう回数",
+"n_hotel":"{n}泊","n_bellhop":"荷物{n}個","n_valet":"{n}回",
+"per_hotel":"1泊あたり","per_bellhop":"1個あたり","per_valet":"1回あたり",
+"nPh":"例：3","errN":"1以上の整数を入力してください。",
+"tag":"判定","vYes":"払いましょう。","vOpt":"お好みで。","vNo":"払わなくてOK。",
+"subRange":"よくある範囲：{lo}〜{hi}","subTotal":"チップ込みの合計：{t}",
+"subRangeN":"{u}の目安：{lo}〜{hi}","subTotalN":"{n}分のチップ合計：{t}",
+"w_sitdown":"店員さんの収入はチップ頼みのことが多く、今もチップが当然とされる場面です。",
+"w_delivery":"家まで運んでくれた人へ。合計に対して払い、最低5ドル程度が目安です。",
+"w_bar":"バーテンダーには1杯1〜2ドル、または会計の15〜20%が目安です。",
+"w_coffee":"飲み物を渡してもらっただけ。チップは気持ちで、義務ではありません。0〜1ドルで十分。",
+"w_drive":"車から降りず、テーブルでの接客もなし。払わないのがふつうです。",
+"w_takeout":"テーブルでの接客なし。大量・複雑な注文のときだけ0〜10%払う人が多いです。",
+"w_hair":"直接手をかけるサービスなので、割引前の料金の15〜20%がよくある目安です。スパではサービス料が含まれていないか確認を。",
+"w_hotel":"清掃担当は日によって変わることがあるので、毎日現金で置くのが目安。1泊2〜5ドル、スイートや散らかした日は多めに。",
+"w_bellhop":"荷物を運んでもらったら、1個1〜2ドル。少なくとも2ドル程度が目安です。",
+"w_valet":"車を戻してもらうときに渡します。1回2〜5ドルが目安です。",
+"w_ride":"タクシーと同じく15〜20%が目安。荷物を手伝ってもらったら少し多めに。",
+"w_kiosk":"作業したのはあなた自身。「No tip」を押して全く問題ありません。",
+"pressure":"手放していい罪悪感：","pLow":"少しだけ","pMid":"半分","pHigh":"全部",
+"sayYes":"ふつうのことをしているだけ。押して次へ。",
+"sayOpt":"「Custom」か「No tip」を気にせず押してOK。誰も見ていません。",
+"sayNo":"「No tip」を押して、笑顔で終わり。",
+"guide":"米国の目安・参考情報",
+"copy":"結果をコピー","prompt":"AIに貼る指示文をコピー","share":"Xでシェア",
+"copied":"コピーしました！","copyFail":"コピーできませんでした。長押しで選択してください。",
+"shareText":"Tipsplainerの判定：{s}では「{v}」{a}。チップ画面の答えがやっと出た😅",
+"aiPrompt":"アメリカの「{s}」にいます。会計は{b}、サービスは「{q}」でした。チップ画面は18/20/25%を提案しています。罪悪感なしで短く答えてください：払うべきか、いくらか、理由を1文で。米国外を旅行中ならその国の習慣も教えてください。",
+"aiPromptN":"アメリカで「{s}」（{b}）にチップを払うか迷っています。サービスは「{q}」でした。罪悪感なしで短く答えてください：払うべきか、いくらか、理由を1文で。米国外を旅行中ならその国の習慣も教えてください。",
+"proTitle":"Tipsplainer Pro — $3",
+"proBody":"30以上の場面（引っ越し・観光ガイド・コンシェルジュ・ルームサービス・キッチンカー・タトゥー等）、40か国の旅行チップ早見表、割り勘、一度決めたら迷わない「自分のチップルール」カード。",
+"proBtn":"Proを見る",
+"note":"米国の一般的なマナーの目安をもとにしています。決まりではなく参考です。納得できる額を払ってください。入力内容はこの端末の中だけに保存されます。"
+}}
+</script>
+<script>
+var DICT = JSON.parse(document.getElementById('i18n').textContent);
+var LANG = 'en';
+// lo/hi: % range (or flat $ for kind=flat), verdict: yes/opt/no, press: 0-100 (guilt you can drop)
+var S = {
+  sitdown:{em:'🍽️',lo:15,hi:22,v:'yes',press:10},
+  delivery:{em:'🛵',lo:15,hi:20,v:'yes',press:20,min:5},
+  bar:{em:'🍸',lo:15,hi:20,v:'yes',press:20},
+  hotel:{em:'🛏️',per:[2,5],def:3,v:'yes',press:15},
+  bellhop:{em:'🧳',per:[1,2],min:2,def:2,v:'yes',press:20},
+  valet:{em:'🚙',per:[2,5],def:1,v:'yes',press:20},
+  hair:{em:'💇',lo:15,hi:20,v:'yes',press:15},
+  ride:{em:'🚕',lo:15,hi:20,v:'yes',press:20},
+  coffee:{em:'☕',flat:[0,1],v:'opt',press:70},
+  takeout:{em:'🥡',lo:0,hi:10,v:'opt',press:75},
+  drive:{em:'🚗',flat:[0,0],v:'no',press:95},
+  kiosk:{em:'📱',flat:[0,0],v:'no',press:100}
+};
+// per: $ per unit (night / bag / time); the input asks for a count instead of a bill
+var state = {s:'sitdown', amt:'42.50', n:'3', q:'ok'};
+function isPer(){ return !!S[state.s].per; }
+function syncInput(){
+  var per = isPer(), inp = document.getElementById('amt');
+  document.getElementById('q2').textContent = per ? tk('q2_', state.s) : t('q2');
+  document.getElementById('cur').style.display = per ? 'none' : '';
+  inp.placeholder = per ? t('nPh') : t('amtPh');
+  inp.step = per ? '1' : '0.01';
+  inp.inputMode = per ? 'numeric' : 'decimal';
+  inp.value = per ? state.n : state.amt;
+}
+
+function t(k){ var d = DICT[LANG] || DICT.en; return (d[k] != null ? d[k] : (DICT.en[k] || k)); }
+function tk(p, k){ return t(p + k); } // dynamic keys (s_*, w_*)
+function fmt(s, o){ return s.replace(/\{(\w+)\}/g, function(m, k){ return o[k] != null ? o[k] : m; }); }
+function money(n){ var v = Math.round(n * 100) / 100; return '$' + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function save(){ try{ localStorage.setItem('tipsplainer', JSON.stringify(state)); }catch(e){} }
+function load(){ try{ var v = JSON.parse(localStorage.getItem('tipsplainer') || 'null'); if (v && S[v.s]){ state.s = v.s; if (v.amt) state.amt = String(v.amt); if (v.n) state.n = String(v.n); if (v.q) state.q = v.q; } }catch(e){} }
+
+function setLang(l){
+  LANG = (l === 'ja') ? 'ja' : 'en';
+  try{ localStorage.setItem('tipsplainer_lang', LANG); }catch(e){}
+  document.documentElement.lang = LANG;
+  document.getElementById('lang-en').className = LANG === 'en' ? 'on' : '';
+  document.getElementById('lang-ja').className = LANG === 'ja' ? 'on' : '';
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){ el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
+  renderChips(); syncInput();
+  if (!document.getElementById('out').classList.contains('hidden')) run(true);
+}
+
+function renderChips(){
+  var box = document.getElementById('chips'); box.innerHTML = '';
+  Object.keys(S).forEach(function(k){
+    var b = document.createElement('button');
+    b.className = 'chip' + (state.s === k ? ' on' : '');
+    var em = document.createElement('span'); em.className = 'em'; em.textContent = S[k].em;
+    b.appendChild(em); b.appendChild(document.createTextNode(tk('s_', k)));
+    b.onclick = function(){
+      if (S[k].per && k !== state.s) state.n = String(S[k].def);
+      state.s = k; save(); renderChips(); syncInput();
+      document.getElementById('err').textContent = '';
+    };
+    box.appendChild(b);
+  });
+  document.querySelectorAll('#seg button').forEach(function(b){ b.className = b.getAttribute('data-q') === state.q ? 'on' : ''; });
+}
+
+var last = null;
+function calc(){
+  var r = S[state.s], bill = parseFloat(state.amt), lo, hi, pick;
+  var qi = state.q === 'meh' ? 0 : state.q === 'great' ? 1 : 0.5;
+  if (r.per){
+    var n = parseInt(state.n, 10);
+    var u = r.per[0] + (r.per[1] - r.per[0]) * qi; // per-unit amount
+    pick = Math.max(Math.round(u * n), r.min || 0);
+    return {r:r, n:n, ulo:r.per[0], uhi:r.per[1], pick:pick};
+  }
+  if (r.flat){ lo = r.flat[0]; hi = r.flat[1]; pick = lo + (hi - lo) * qi; }
+  else {
+    lo = bill * r.lo / 100; hi = bill * r.hi / 100;
+    if (r.min){ lo = Math.max(lo, r.min); hi = Math.max(hi, r.min + 2); }
+    pick = lo + (hi - lo) * qi;
+    if (pick >= 3) pick = Math.round(pick); // round to whole dollars, easier to tap
+  }
+  return {r:r, bill:bill, lo:lo, hi:hi, pick:pick};
+}
+
+function run(silent){
+  var err = document.getElementById('err');
+  var raw = String(document.getElementById('amt').value || '').trim();
+  var num = parseFloat(raw);
+  if (isPer()){
+    var n = Math.floor(num);
+    if (!raw || !isFinite(num) || n < 1){ if (!silent){ err.textContent = t('errN'); } return; }
+    if (n > 365) n = 365;
+    document.getElementById('amt').value = String(n);
+    state.n = String(n);
+  } else {
+    if (!raw || !isFinite(num) || num <= 0){ if (!silent){ err.textContent = t('errAmt'); } return; }
+    if (num > 99999) { num = 99999; document.getElementById('amt').value = '99999'; }
+    state.amt = String(num);
+  }
+  err.textContent = ''; save();
+  var c = calc(); last = c;
+  var v = c.r.v;
+  document.getElementById('rTag').textContent = t('tag') + ' · ' + S[state.s].em + ' ' + tk('s_', state.s);
+  var ve = document.getElementById('rVerdict');
+  ve.textContent = t(v === 'yes' ? 'vYes' : v === 'opt' ? 'vOpt' : 'vNo');
+  ve.className = 'verdict ' + (v === 'yes' ? 'v-yes' : v === 'opt' ? 'v-opt' : 'v-no');
+  document.getElementById('rAmt').textContent = money(c.pick);
+  var sub = c.r.per
+    ? fmt(t('subRangeN'), {u: tk('per_', state.s), lo: money(c.ulo), hi: money(c.uhi)}) + ' · ' + fmt(t('subTotalN'), {n: fmt(tk('n_', state.s), {n: c.n}), t: money(c.pick)})
+    : fmt(t('subRange'), {lo: money(c.lo), hi: money(c.hi)}) + ' · ' + fmt(t('subTotal'), {t: money(c.bill + c.pick)});
+  document.getElementById('rSub').textContent = sub;
+  document.getElementById('rWhy').textContent = tk('w_', state.s);
+  var p = c.r.press;
+  document.getElementById('rPress').textContent = t(p >= 70 ? 'pHigh' : p >= 40 ? 'pMid' : 'pLow');
+  document.getElementById('rBar').style.width = Math.max(8, p) + '%';
+  document.getElementById('rSay').textContent = '“' + t(v === 'yes' ? 'sayYes' : v === 'opt' ? 'sayOpt' : 'sayNo') + '”';
+  var share = fmt(t('shareText'), {v: ve.textContent, a: money(c.pick), s: tk('s_', state.s)});
+  document.getElementById('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(share + ' ' + location.href);
+  var out = document.getElementById('out');
+  out.classList.remove('hidden');
+  if (!silent) document.getElementById('card').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function copyText(s){
+  var toast = document.getElementById('toast');
+  function done(ok){ toast.textContent = t(ok ? 'copied' : 'copyFail'); setTimeout(function(){ toast.textContent = ''; }, 2200); }
+  try{
+    if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(s).then(function(){ done(true); }, function(){ done(fallback(s)); }); }
+    else done(fallback(s));
+  }catch(e){ done(fallback(s)); }
+}
+function fallback(s){
+  try{ var ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); return ok; }catch(e){ return false; }
+}
+
+document.getElementById('go').onclick = function(){ run(false); };
+document.getElementById('amt').addEventListener('input', function(){ if (isPer()) state.n = this.value; else state.amt = this.value; save(); });
+document.getElementById('amt').addEventListener('keydown', function(e){ if (e.key === 'Enter') run(false); });
+document.querySelectorAll('#seg button').forEach(function(b){ b.onclick = function(){ state.q = b.getAttribute('data-q'); save(); renderChips(); }; });
+document.getElementById('copy').onclick = function(){
+  if (!last) return;
+  copyText(['Tipsplainer', document.getElementById('rTag').textContent, document.getElementById('rVerdict').textContent + ' ' + money(last.pick), document.getElementById('rSub').textContent, document.getElementById('rWhy').textContent, location.href].join('\n'));
+};
+document.getElementById('prompt').onclick = function(){
+  var q = t(state.q === 'meh' ? 'qMeh' : state.q === 'great' ? 'qGreat' : 'qOk');
+  copyText(isPer()
+    ? fmt(t('aiPromptN'), {s: tk('s_', state.s), b: fmt(tk('n_', state.s), {n: state.n}), q: q})
+    : fmt(t('aiPrompt'), {s: tk('s_', state.s), b: money(parseFloat(state.amt) || 0), q: q}));
+};
+
+load();
+var saved = null; try{ saved = localStorage.getItem('tipsplainer_lang'); }catch(e){}
+setLang(saved || ((navigator.language || 'en').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en'));
+run(true);
+</script>
+</body>
+</html>
